@@ -1,0 +1,12 @@
+[project]
+name = "u-ask-ui-automation"
+version = "0.1.0"
+description = "UI Test Automation for UAE Chat Bot"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "allure-pytest>=2.16.0",
+    "dynaconf>=3.2.13",
+    "loguru>=0.7.3",
+    "pytest-playwright>=0.8.0",
+]
