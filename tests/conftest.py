@@ -6,9 +6,20 @@ from playwright.sync_api import Page
 from config import settings
 
 VIEWPORTS = {
-    "desktop": {"viewport": {"width": 1280, "height": 720}, "is_mobile": False},
-    "mobile": {"viewport": {"width": 375, "height": 667}, "is_mobile": True, "has_touch": True},
-    "tablet": {"viewport": {"width": 768, "height": 1024}, "is_mobile": True, "has_touch": True},
+    "desktop": {
+        "viewport": {"width": 1280, "height": 720},
+        "is_mobile": False,
+    },
+    "mobile": {
+        "viewport": {"width": 375, "height": 667},
+        "is_mobile": True,
+        "has_touch": True,
+    },
+    "tablet": {
+        "viewport": {"width": 768, "height": 1024},
+        "is_mobile": True,
+        "has_touch": True,
+    },
 }
 
 
@@ -74,7 +85,6 @@ def browser_context_args(browser_context_args, viewport_config, browser_name):
         args["is_mobile"] = config.get("is_mobile", False)
         args["has_touch"] = config.get("has_touch", False)
     return args
-
 
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)

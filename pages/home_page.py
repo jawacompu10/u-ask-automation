@@ -82,9 +82,19 @@ class HomePage(BasePage):
         return self.page.locator(".card-body:not(.card-body-user) .loader-chat").last
 
     def send_message(self, text: str) -> None:
-        """Fill a message into the input box and click send"""
+        """Type a message using sequential key strokes and click send to trigger reactive forms"""
         textarea = self.input_textarea
-        textarea.fill(text)
+        textarea.wait_for(state="visible", timeout=5000)
+        
+        # Wait for page/WebSocket initialization to fully settle
+        self.page.wait_for_timeout(2000)
+        
+        # Focus and sequentially press keys to trigger change-detection and enable the send button
+        textarea.focus()
+        textarea.press_sequentially(text, delay=20)
+        
+        # Wait for the send button to be enabled and click it
+        self.send_button.wait_for(state="visible", timeout=5000)
         self.send_button.click()
 
 

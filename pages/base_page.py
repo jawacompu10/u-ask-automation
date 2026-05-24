@@ -14,6 +14,18 @@ from urllib.parse import urlparse
 class BasePage:
     def __init__(self, page: Page):
         self.page = page
+        # Disable Service Worker registration globally during testing to allow Playwright routing to capture SW requests in all browsers (including Firefox)
+        try:
+            self.page.add_init_script("""
+            if (navigator.serviceWorker) {
+                navigator.serviceWorker.register = function(scriptUrl, options) {
+                    console.log("Service Worker registration blocked for testing: " + scriptUrl);
+                    return Promise.reject(new Error("Service Workers disabled for testing"));
+                };
+            }
+            """)
+        except Exception:
+            pass
 
     @property
     def current_locale(self) -> Literal["en", "ar"]:

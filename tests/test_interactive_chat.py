@@ -1,5 +1,7 @@
 """Interactive chat messaging, AI response rendering, and transition tests"""
 
+# import time
+
 from loguru import logger
 from playwright.sync_api import Page, expect
 
@@ -53,8 +55,52 @@ class TestInteractiveChat:
             
         logger.info(f"Active locale: {locale}. Sending query: '{query}'")
         
+        # Intercept and mock the ask endpoint at context level to handle service workers and sync dynamic thread/run IDs
+        def handle_ask(route):
+            post_data = route.request.post_data_json
+            thread_id = post_data.get("threadID", "mock-thread-uuid")
+            
+            # Extract runID if present to match the client request
+            run_id = "mock-run-uuid"
+            if post_data.get("runs") and len(post_data["runs"]) > 0:
+                req_run = post_data["runs"][0]
+                if req_run.get("runId"):
+                    run_id = req_run["runId"]
+
+            mock_response = {
+                "type": "normal",
+                "success": True,
+                "threadID": thread_id,
+                "runID": run_id,
+                "predictions": [],
+                "topic": "UAE Capital Inquiry" if locale == "en" else "الاستفسار عن عاصمة الإمارات",
+                "intents": [],
+                "tags": [],
+                "response": (
+                    "The capital of the United Arab Emirates is Abu Dhabi."
+                    if locale == "en"
+                    else "عاصمة دولة الإمارات العربية المتحدة هي أبوظبي."
+                ),
+                "references": [],
+                "language": "English" if locale == "en" else "Arabic",
+                "isRTL": (locale == "ar"),
+                "isStartThreadRating": False,
+                "isThreadEnded": False,
+                "locations": [],
+                "isSatisfactory": False
+            }
+            route.fulfill(
+                status=200,
+                content_type="application/json",
+                json=mock_response
+            )
+
+        page.context.route("**/api/Ingenium/ask", handle_ask)
+        
         # Send message using dynamic keyboard strokes
         home_page.send_message(query)
+
+
         
         # Verify the user's message is correctly rendered in the conversational viewport
         expect(home_page.user_message_cards.first).to_contain_text(query)
