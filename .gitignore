@@ -11,3 +11,6 @@ wheels/
 
 # Ignore dynaconf secret files
 .secrets.*
+
+# Reports and results
+allure-results/

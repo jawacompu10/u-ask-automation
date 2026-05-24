@@ -10,3 +10,16 @@ dependencies = [
     "loguru>=0.7.3",
     "pytest-playwright>=0.8.0",
 ]
+
+[tool.pytest.ini_options]
+addopts = [
+    "-s",
+    "-v",
+    "--alluredir=allure-results",
+]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*", "*Test"]
+python_functions = ["*_test", "test_*"]
+log_format = "%(asctime)s %(levelname)s %(message)s"
+log_date_format = "%Y-%m-%d %H:%M:%S"
