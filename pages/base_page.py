@@ -1,9 +1,14 @@
 """POM Base class"""
 
+from typing import Literal
 from loguru import logger
 from playwright.sync_api import Page
+from playwright._impl._errors import TimeoutError as PWTimeoutError
 
 from config import settings
+
+
+from urllib.parse import urlparse
 
 
 class BasePage:
@@ -11,21 +16,33 @@ class BasePage:
         self.page = page
 
     @property
-    def current_locale(self):
-        url = self.page.url
-        endpoint = url.replace(settings.base_url, "")
-        logger.info(f"Endpoint: {endpoint}")
-        locale = endpoint.split("/")[1]
-        logger.info(f"Current locale: {locale}")
-        return locale
+    def current_locale(self) -> Literal["en", "ar"]:
+        """Get current locale from URL with configuration fallback"""
+        try:
+            path = urlparse(self.page.url).path.strip("/")
+            parts = path.split("/")
+            if parts and parts[0] in ["en", "ar"]:
+                return parts[0]
+        except Exception as e:
+            logger.warning(f"Failed to parse locale from URL: {e}")
+        return settings.locale
 
-    def accept_disclaimer(self):
+    def accept_disclaimer(self) -> None:
+        """Accept disclaimer if it is present"""
         button_name = "Accept and continue"
         if self.current_locale == "ar":
             button_name = "قبول ومتابعة"
         accept_button = self.page.get_by_role("button", name=button_name)
+        main_app = self.page.locator("app-header")
+        
         try:
-            accept_button.click(timeout=5000)
-        except TimeoutError:
-            # Ignore error if disclaimer is already accepted
+            # Wait for either the disclaimer or the main app header to be attached
+            accept_button.or_(main_app).first.wait_for(state="attached", timeout=10000)
+            if accept_button.is_visible():
+                accept_button.click(timeout=15000)
+                # Ensure the disclaimer button/overlay is fully hidden before moving on
+                accept_button.wait_for(state="hidden", timeout=5000)
+        except PWTimeoutError:
+            # Ignore error if neither appears within timeout
             pass
+
