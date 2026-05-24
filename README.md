@@ -25,7 +25,7 @@ The test suite is built using the following core libraries (configured in `pypro
 The automated tests are mapped to the core QA criteria outlined in the main `README.md`:
 
 ### A. Chatbot UI Behavior & Layout
-- [ ] **Widget Initialization**: Verify the U-Ask chat widget loads successfully across both desktop and mobile viewports.
+- [x] **Widget Initialization**: Verify the U-Ask chat widget loads successfully across both desktop and mobile viewports.
 - [ ] **Interactive Messaging**: Ensure users can input and successfully send messages using the chat input box.
 - [ ] **Response Rendering**: Validate that AI-generated responses are properly rendered in the conversational viewport.
 - [ ] **Bidirectional / Multilingual Layout**:

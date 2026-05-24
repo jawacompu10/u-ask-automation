@@ -50,3 +50,52 @@ class HomePage(BasePage):
     def sample_questions(self) -> Locator:
         """Get the sample questions"""
         return self.page.locator("swiper-slide div.card")
+
+    @property
+    def send_button(self) -> Locator:
+        """Get the send message button"""
+        return self.page.locator(".send-question")
+
+    @property
+    def chat_container(self) -> Locator:
+        """Get the messages thread container"""
+        return self.page.locator(".chatContainer")
+
+    @property
+    def user_message_cards(self) -> Locator:
+        """Get all user message cards"""
+        return self.page.locator(".card-body-user")
+
+    @property
+    def bot_message_cards(self) -> Locator:
+        """Get all AI bot message cards"""
+        return self.page.locator(".card-body:not(.card-body-user)")
+
+    @property
+    def latest_bot_response_markdown(self) -> Locator:
+        """Get the latest bot response markdown renderer locator"""
+        return self.page.locator(".card-body:not(.card-body-user) markdown").last
+
+    @property
+    def latest_bot_response_loader(self) -> Locator:
+        """Get the latest bot response loading spinner locator"""
+        return self.page.locator(".card-body:not(.card-body-user) .loader-chat").last
+
+    def send_message(self, text: str) -> None:
+        """Fill a message into the input box and click send"""
+        textarea = self.input_textarea
+        textarea.fill(text)
+        self.send_button.click()
+
+
+    def wait_for_ai_response(self, timeout_ms: int = 25000) -> None:
+        """Synchronize execution by waiting for the AI response generation loader to disappear"""
+        loader = self.latest_bot_response_loader
+        # Attempt to wait for attachment in case of network latency
+        try:
+            loader.wait_for(state="attached", timeout=3000)
+        except Exception:
+            pass
+        # Wait for the loader to completely hide or detach from the DOM
+        loader.wait_for(state="hidden", timeout=timeout_ms)
+

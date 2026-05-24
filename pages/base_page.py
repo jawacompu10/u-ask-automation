@@ -34,15 +34,17 @@ class BasePage:
             button_name = "قبول ومتابعة"
         accept_button = self.page.get_by_role("button", name=button_name)
         main_app = self.page.locator("app-header")
+        modal = self.page.locator("ngb-modal-window")
         
         try:
             # Wait for either the disclaimer or the main app header to be attached
             accept_button.or_(main_app).first.wait_for(state="attached", timeout=10000)
             if accept_button.is_visible():
                 accept_button.click(timeout=15000)
-                # Ensure the disclaimer button/overlay is fully hidden before moving on
-                accept_button.wait_for(state="hidden", timeout=5000)
+                # Ensure the entire modal window is completely dismissed and hidden
+                modal.wait_for(state="hidden", timeout=10000)
         except PWTimeoutError:
             # Ignore error if neither appears within timeout
             pass
+
 
