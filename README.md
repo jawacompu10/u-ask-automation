@@ -1,6 +1,4 @@
-# Cloud June QA interview take-home assignment
-
-As part of an interview with Cloud June, I am building a test automation solution for a chatbot.
+# U-Ask AI Chat Agent Test Automation
 
 ### Case Study: AI/ML QA Automation for U-Ask – UAE Government Chatbot
 
