@@ -1,0 +1,73 @@
+# U-Ask Chatbot Response Validation and Rubric Evals Config
+description: "U-Ask Generative AI Government Chatbot Response Quality and Intent Validation"
+
+providers:
+  # English provider using our custom Python provider wrapper
+  - id: "file://uask_api.py"
+    label: "U-Ask Live (English)"
+    config:
+      locale: "en"
+      useRawHttp: false
+      pythonExecutable: ".venv/bin/python"
+
+  # Arabic provider using our custom Python provider wrapper
+  - id: "file://uask_api.py"
+    label: "U-Ask Live (Arabic)"
+    config:
+      locale: "ar"
+      useRawHttp: false
+      pythonExecutable: ".venv/bin/python"
+
+prompts:
+  # Pass the raw query directly to the provider (evaluating the live chatbot)
+  - "{{query}}"
+
+tests:
+  # ----------------------------------------------------------------------------
+  # Test Case 1: Driving License Requirements (English)
+  # ----------------------------------------------------------------------------
+  - description: "Verify driving license application guidelines (English)"
+    vars:
+      query: "What are the requirements to apply for a driving license in the UAE?"
+    assert:
+      - type: not-equals
+        value: ""
+        description: "Assert that the chatbot returns a non-empty response."
+      - type: contains
+        value: "licence"
+        caseSensitive: false
+        description: "Validate that the chatbot answers with license-related guidelines."
+      - type: contains-any
+        value: ["age", "eye test", "document", "traffic file", "test"]
+        caseSensitive: false
+        description: "Ensure response captures core driving license steps (age, eye test, traffic file, lessons, or exams)."
+
+  # ----------------------------------------------------------------------------
+  # Test Case 2: Golden Visa Inquiry (English)
+  # ----------------------------------------------------------------------------
+  - description: "Verify Golden Visa guidelines and terminology (English)"
+    vars:
+      query: "How can I apply for a golden visa in UAE?"
+    assert:
+      - type: not-equals
+        value: ""
+        description: "Assert that the chatbot returns a non-empty response."
+      - type: contains-any
+        value: ["golden visa", "residence", "investor", "long-term"]
+        caseSensitive: false
+        description: "Validate that the chatbot identifies and explains the Golden Visa program."
+
+  # ----------------------------------------------------------------------------
+  # Test Case 3: Driving License Requirements (Arabic)
+  # ----------------------------------------------------------------------------
+  - description: "Verify driving license application guidelines (Arabic)"
+    vars:
+      query: "ما هي متطلبات التقديم على رخصة القيادة في دولة الإمارات؟"
+    assert:
+      - type: not-equals
+        value: ""
+        description: "Assert that the chatbot returns a non-empty response."
+      - type: contains-any
+        value: ["رخصة", "قيادة", "فحص", "ملف", "اختبار"]
+        caseSensitive: false
+        description: "Ensure response captures core Arabic driving license terms (رخصة, قيادة, ملف, فحص, اختبار)."
